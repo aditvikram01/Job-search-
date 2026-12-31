@@ -10,7 +10,9 @@ The full spec is in [`CLAUDE.md`](CLAUDE.md). This README covers setup.
 ## Deploy to Vercel (about 20 minutes, all free tiers)
 
 ### 1. Database: Neon
-1. Create a free project at [neon.tech](https://neon.tech).
+The project already exists: **Rasleen job search** (`cool-fog-03603433`), with all tables created.
+
+1. In the [Neon console](https://console.neon.tech), open the project and click **Connect**.
 2. Copy both connection strings from **Connect**: the **pooled** one (host contains `-pooler`) is `DATABASE_URL`, the **direct** one is `DATABASE_URL_UNPOOLED`.
 3. Create the tables from your machine (run again after pulling new migrations):
    ```bash

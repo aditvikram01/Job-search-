@@ -11,6 +11,8 @@ Context file for Claude Code. Read this whole file before planning or writing co
 > **Scope (decided 2026-12-31):** built for Rasleen first (2 users). A public multi-user version that wraps Aditya's Instinct email agent is a later idea, not in scope now.
 >
 > **Database driver:** node-postgres (`pg`) with `attachDatabasePool`, per Neon's guidance for Vercel. `DATABASE_URL` is the pooled Neon URL; migrations use `DATABASE_URL_UNPOOLED` (direct). Locally any Postgres works.
+>
+> **Neon project (production):** "Rasleen job search", `cool-fog-03603433`, branch `production` (`br-fragrant-recipe-b578mrb9`), database `neondb`, region `aws-us-east-2` (near Vercel's default `iad1`; keep functions in a US East region). Migrations 0000 and 0001 applied 2026-12-31. From a cloud session, which cannot open Postgres TCP connections, run migrations over Neon's HTTPS SQL endpoint (`drizzle-orm/neon-http` migrator with `NODE_USE_ENV_PROXY=1`); from a laptop, `npm run db:migrate` with `DATABASE_URL_UNPOOLED`.
 
 ## 1. What we are building
 
