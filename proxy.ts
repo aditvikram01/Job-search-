@@ -3,5 +3,6 @@
 export { auth as proxy } from "@/auth";
 
 export const config = {
-  matcher: ["/((?!api/auth|login|_next/static|_next/image|favicon.ico).*)"],
+  // /api/inngest is called by Inngest and checks its own signature (INNGEST_SIGNING_KEY).
+  matcher: ["/((?!api/auth|api/inngest|login|_next/static|_next/image|favicon.ico).*)"],
 };

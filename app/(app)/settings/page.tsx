@@ -1,5 +1,12 @@
+import { eq } from "drizzle-orm";
 import { connection } from "next/server";
 import { auth } from "@/auth";
+import { InventoryEditor } from "@/components/inventory-editor";
+import { getDb } from "@/lib/db";
+import { settings } from "@/lib/db/schema";
+import { monthSpendUsd } from "@/lib/integrations/llm";
+import { buildInventory, INVENTORY_KEY } from "@/lib/profile/inventory";
+import { applyWarmLeads, saveInventory } from "./actions";
 import { envStatus } from "@/lib/env";
 import { dbStatus } from "@/lib/status";
 
@@ -31,6 +38,12 @@ export default async function SettingsPage() {
   const session = await auth();
   const env = envStatus();
   const db = await dbStatus();
+  const ready = db.ok && db.migrated;
+  const [invRow] = ready ? await getDb().select().from(settings).where(eq(settings.key, INVENTORY_KEY)).limit(1) : [];
+  const inventoryMd = (invRow?.value as { markdown?: string } | undefined)?.markdown ?? "";
+  const inv = inventoryMd ? buildInventory(inventoryMd, "database") : null;
+  const usage = ready ? await monthSpendUsd(getDb()) : null;
+  const budget = Number(process.env.LLM_MONTHLY_BUDGET_USD) || null;
 
   return (
     <section className="space-y-6">
@@ -40,11 +53,36 @@ export default async function SettingsPage() {
         <h2 className="font-medium">Signed in</h2>
         <p className="mt-1 text-muted">{session?.user?.email}</p>
         <p className="mt-3 text-sm text-muted">
-          Sending accounts (add or remove any Gmail), your CV, your
-          experience list, follow-up timing and send time will live here from
-          phase 3.
+          Sending accounts (add or remove any Gmail), your CV, follow-up
+          timing and send time arrive in phases 3 and 4.
         </p>
       </div>
+
+      {ready && (
+        <div className="rounded-2xl border border-border bg-surface p-5">
+          <h2 className="font-medium">Her experience (inventory)</h2>
+          <p className="mt-1 text-sm text-muted">
+            Every claim in an email must come from here. The “People she has worked with” table marks warm leads.
+            {inv ? ` Now: ${inv.workedWith.length} people she has worked with.` : " Not saved yet."}
+          </p>
+          <div className="mt-3">
+            <InventoryEditor initial={inventoryMd} save={saveInventory} applyWarm={applyWarmLeads} />
+          </div>
+        </div>
+      )}
+
+      {usage && (
+        <div className="rounded-2xl border border-border bg-surface p-5">
+          <h2 className="font-medium">AI usage this month</h2>
+          <p className="mt-1 text-sm text-muted">
+            {usage.calls} calls · {usage.input.toLocaleString("en-IN")} tokens in · {usage.output.toLocaleString("en-IN")} tokens out
+            {usage.usd !== null ? ` · about $${usage.usd.toFixed(2)}${budget ? ` of $${budget}` : ""}` : ""}
+          </p>
+          {usage.usd === null && budget && (
+            <p className="mt-1 text-xs text-muted">Set LLM_PRICE_INPUT_PER_MTOK and LLM_PRICE_OUTPUT_PER_MTOK (your model&apos;s price per million tokens) to turn on the ${budget} monthly cap.</p>
+          )}
+        </div>
+      )}
 
       <div className="rounded-2xl border border-border bg-surface p-5">
         <h2 className="font-medium">System check</h2>

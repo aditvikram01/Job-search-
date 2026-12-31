@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useKeptForm } from "./use-kept-form";
 import type { ActionResult } from "@/app/(app)/roster/actions";
 import {
   ARENA_LABELS,
@@ -70,10 +70,10 @@ export function PersonForm({
   submitLabel: string;
   withEmail?: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(action, null);
+  const { state, onSubmit, pending } = useKeptForm(action);
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form onSubmit={onSubmit} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field name="name" title="Name" defaultValue={defaults.name} required />
         <Select name="arena" title="List" options={ARENA_LABELS} defaultValue={defaults.arena} />

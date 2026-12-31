@@ -1,0 +1,23 @@
+# Suggested TMT firms (CLAUDE.md 6.1, 1a). "Add suggested firms" on the Find
+# page copies these into the database; after that the app's list is the one
+# that counts, and she can add or remove firms there.
+# Websites are starting points: a run that can't load one searches for it.
+firms:
+  - { name: "Trilegal", website: "https://trilegal.com" }
+  - { name: "Nishith Desai Associates", website: "https://www.nishithdesai.com" }
+  - { name: "JSA", website: "https://www.jsalaw.com" }
+  - { name: "Shardul Amarchand Mangaldas & Co", website: "https://www.amsshardul.com" }
+  - { name: "Cyril Amarchand Mangaldas", website: "https://www.cyrilshroff.com" }
+  - { name: "AZB & Partners", website: "https://www.azbpartners.com" }
+  - { name: "Khaitan & Co", website: "https://www.khaitanco.com" }
+  - { name: "IndusLaw", website: "https://induslaw.com" }
+  - { name: "Ikigai Law", website: "https://www.ikigailaw.com" }
+  - { name: "Saraf and Partners", website: "https://www.saraflaw.com" }
+  - { name: "Spice Route Legal", website: "https://www.spiceroutelegal.com" }
+  - { name: "Lakshmikumaran & Sridharan", website: "https://www.lakshmisri.com" }
+  - { name: "Saikrishna & Associates", website: "https://www.saikrishnaassociates.com" }
+  - { name: "Anand and Anand", website: "https://www.anandandanand.com" }
+  - { name: "Economic Laws Practice", website: "https://elp-in.com" }
+  - { name: "S&R Associates", website: "https://www.snrlaw.in" }
+  - { name: "Samvad Partners", website: "https://www.samvadpartners.com" }
+  - { name: "Argus Partners", website: "https://www.argus-p.com" }

@@ -1,15 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
+import { useKeptForm } from "./use-kept-form";
 import type { ActionResult } from "@/app/(app)/roster/actions";
 import { EMAIL_STATUS_LABELS, type EmailStatus } from "@/lib/roster/normalize";
 
 const input = "rounded-lg border border-border bg-surface px-3 py-2 text-sm";
 
 export function AddEmailForm({ action }: { action: (prev: ActionResult | null, fd: FormData) => Promise<ActionResult> }) {
-  const [state, formAction, pending] = useActionState(action, null);
+  const { state, onSubmit, pending } = useKeptForm(action);
   return (
-    <form action={formAction} className="mt-4 space-y-2 border-t border-border pt-4">
+    <form onSubmit={onSubmit} className="mt-4 space-y-2 border-t border-border pt-4">
       <p className="text-sm font-medium">Add an email</p>
       <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
         <input name="address" type="email" required placeholder="name@firm.com" className={`${input} w-full`} aria-label="Email address" />

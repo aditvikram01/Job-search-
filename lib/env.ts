@@ -14,9 +14,12 @@ export const REQUIRED_ENV = [
 // Needed from later phases on; shown so setup can be done in one pass.
 export const LATER_ENV = [
   "OPENAI_API_KEY",
+  "LLM_MODEL_FAST",
+  "LLM_MODEL_DRAFT",
   "SEARCH_API_KEY",
   "INNGEST_EVENT_KEY",
   "INNGEST_SIGNING_KEY",
+  "HUNTER_API_KEY",
   "BLOB_READ_WRITE_TOKEN",
 ] as const;
 

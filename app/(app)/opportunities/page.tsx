@@ -21,12 +21,17 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/op
           {showArchived ? "Hide archived" : "Show archived"}
         </Link>
       </div>
-      <p className="text-sm text-muted">Automatic discovery from Lawctopus, LiveLaw and firm career pages arrives in phase 2. For now these come from the Excel import.</p>
+      <p className="text-sm text-muted">
+        New ones are found daily from Lawctopus, SCC Online, LiveLaw and others. <Link href="/discover" className="font-medium text-accent">Check now →</Link>
+      </p>
 
       {list.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border bg-surface p-6">
-          <p>No opportunities yet. Add an “Opportunities” sheet to the Excel file and import it.</p>
-          <Link href="/roster/import" className="mt-3 inline-block text-sm font-medium text-accent">Import Excel →</Link>
+          <p>No opportunities yet. Check the sources now, or import an “Opportunities” sheet.</p>
+          <div className="mt-3 flex gap-4 text-sm font-medium">
+            <Link href="/discover" className="text-accent">Check sources →</Link>
+            <Link href="/roster/import" className="text-muted">Import Excel</Link>
+          </div>
         </div>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">

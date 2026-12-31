@@ -2,15 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NAV } from "./nav";
+import { BOTTOM_NAV, NAV } from "./nav";
 
 export function NavLinks({ variant }: { variant: "top" | "bottom" }) {
   const pathname = usePathname();
   const items =
     variant === "bottom"
-      ? NAV.filter((i) =>
-          ["/", "/roster", "/review", "/linkedin", "/settings"].includes(i.href),
-        )
+      ? NAV.filter((i) => (BOTTOM_NAV as readonly string[]).includes(i.href))
       : NAV;
 
   return (

@@ -303,3 +303,74 @@ export const settings = pgTable("settings", {
   value: jsonb("value").notNull(),
   updatedAt: updatedAt(),
 });
+
+// ---- Phase 2: discovery ----
+
+export const runKind = pgEnum("run_kind", ["firms", "founders", "opportunities"]);
+export const runStatus = pgEnum("run_status", ["queued", "running", "done", "failed"]);
+
+export type RunStats = {
+  pagesFetched?: number;
+  peopleNew?: number;
+  peopleUpdated?: number;
+  emailsFound?: number;
+  emailsPattern?: number;
+  linkedinFound?: number;
+  opportunitiesNew?: number;
+  opportunitiesUpdated?: number;
+  archived?: number;
+};
+
+/** One "Run now" or scheduled run, with a plain-language log for the UI. */
+export const discoveryRuns = pgTable(
+  "discovery_runs",
+  {
+    id: id(),
+    kind: runKind("kind").notNull(),
+    // Firm name for a single-firm run; null for "all".
+    target: text("target"),
+    trigger: text("trigger").notNull().default("manual"), // manual | schedule
+    status: runStatus("status").notNull().default("queued"),
+    stats: jsonb("stats").$type<RunStats>().notNull().default({}),
+    log: jsonb("log").$type<string[]>().notNull().default([]),
+    error: text("error"),
+    createdAt: createdAt(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (t) => [index("discovery_runs_created_idx").on(t.createdAt)],
+);
+
+/** Search results by provider + query, so re-runs cost nothing (section 4). */
+export const searchCache = pgTable("search_cache", {
+  key: text("key").primaryKey(),
+  provider: text("provider").notNull(),
+  query: text("query").notNull(),
+  results: jsonb("results").notNull(),
+  fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Fetched pages as markdown, keyed by URL. */
+export const pageCache = pgTable("page_cache", {
+  url: text("url").primaryKey(),
+  title: text("title"),
+  markdown: text("markdown").notNull(),
+  text: text("text").notNull(),
+  links: jsonb("links").$type<{ href: string; text: string }[]>().notNull().default([]),
+  emails: text("emails").array().notNull().default([]),
+  fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Token usage per day, model and task, for the monthly budget. */
+export const llmUsage = pgTable(
+  "llm_usage",
+  {
+    id: id(),
+    day: date("day").notNull(),
+    model: text("model").notNull(),
+    task: text("task").notNull(),
+    inputTokens: integer("input_tokens").notNull().default(0),
+    outputTokens: integer("output_tokens").notNull().default(0),
+    calls: integer("calls").notNull().default(0),
+  },
+  (t) => [uniqueIndex("llm_usage_day_model_task_idx").on(t.day, t.model, t.task)],
+);
