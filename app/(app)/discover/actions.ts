@@ -85,7 +85,13 @@ export async function addSuggestedFirms(): Promise<void> {
   await requireUser();
   const db = getDb();
   for (const f of await loadSuggestedFirms()) {
-    await upsertOrg(db, { name: f.name, type: "law_firm", website: f.website ?? null, domain: domainFrom(f.website) });
+    await upsertOrg(db, {
+      name: f.name,
+      type: "law_firm",
+      website: f.website ?? null,
+      domain: domainFrom(f.website),
+      tags: f.boutique ? ["boutique"] : [],
+    });
   }
   revalidatePath("/discover");
 }

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { AddFirmForm, AutoRefresh, RunButton } from "@/components/discover-controls";
 import { RunList, summarise } from "@/components/run-list";
 import { getDb } from "@/lib/db";
-import { listFirmsForDiscovery, recentRuns } from "@/lib/pipelines/queries";
+import { listFirmsForDiscovery, missingSuggestedFirms, recentRuns } from "@/lib/pipelines/queries";
 import { backgroundJobsReady, missingConfig } from "@/lib/pipelines/run";
 import { dbStatus } from "@/lib/status";
 import {
@@ -28,7 +28,7 @@ export default async function DiscoverPage() {
     );
   }
   const db = getDb();
-  const [firms, runs] = await Promise.all([listFirmsForDiscovery(db), recentRuns(db, 25)]);
+  const [firms, runs, missingSuggested] = await Promise.all([listFirmsForDiscovery(db), recentRuns(db, 25), missingSuggestedFirms(db)]);
   const missing = missingConfig();
   const jobs = backgroundJobsReady();
   const ready = missing.length === 0 && jobs;
@@ -69,7 +69,7 @@ export default async function DiscoverPage() {
 
         {firms.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border p-4 text-sm">
-            <p>No firms yet. Start with the 18 suggested Indian TMT firms, or add your own below.</p>
+            <p>No firms yet. Start with the {missingSuggested.length} suggested Indian TMT firms (full-service and boutique), or add your own below.</p>
             <form action={addSuggestedFirms} className="mt-3">
               <button className="rounded-lg bg-accent px-3 py-2 text-sm font-medium text-white">Add suggested firms</button>
             </form>
@@ -80,6 +80,9 @@ export default async function DiscoverPage() {
               <li key={f.id} className="flex flex-wrap items-center gap-2 p-3 text-sm">
                 <span className="min-w-0 flex-1">
                   <span className="font-medium">{f.name}</span>
+                  {f.boutique && (
+                    <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">Boutique</span>
+                  )}
                   <span className="block text-xs text-muted">
                     {f.domain ?? "website unknown (a search will look for it)"} · {f.people} on your list
                     {f.emailPattern ? ` · emails look like ${f.emailPattern}@` : ""}
@@ -95,6 +98,15 @@ export default async function DiscoverPage() {
               </li>
             ))}
           </ul>
+        )}
+        {firms.length > 0 && missingSuggested.length > 0 && (
+          <form action={addSuggestedFirms} className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-border p-3 text-sm">
+            <span className="flex-1 text-muted">
+              {missingSuggested.length} more suggested {missingSuggested.length === 1 ? "firm" : "firms"}: {missingSuggested.slice(0, 4).join(", ")}
+              {missingSuggested.length > 4 ? "…" : ""}
+            </span>
+            <button className="rounded-lg border border-border px-3 py-1.5 font-medium hover:border-accent">Add them</button>
+          </form>
         )}
         <AddFirmForm action={addFirm} />
       </div>

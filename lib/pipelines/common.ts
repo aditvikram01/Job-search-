@@ -291,7 +291,14 @@ export async function saveFoundPerson(
 /** Find or create an organisation; fills gaps only. */
 export async function upsertOrg(
   db: Db,
-  o: { name: string; type: "law_firm" | "legal_tech"; website?: string | null; domain?: string | null; city?: string | null },
+  o: {
+    name: string;
+    type: "law_firm" | "legal_tech";
+    website?: string | null;
+    domain?: string | null;
+    city?: string | null;
+    tags?: string[];
+  },
 ) {
   const nameKey = normOrg(o.name);
   let [org] = o.domain
@@ -301,7 +308,16 @@ export async function upsertOrg(
   if (!org) {
     [org] = await db
       .insert(organizations)
-      .values({ name: o.name, nameKey, type: o.type, website: o.website ?? null, domain: o.domain ?? null, city: o.city ?? null, country: "India" })
+      .values({
+        name: o.name,
+        nameKey,
+        type: o.type,
+        website: o.website ?? null,
+        domain: o.domain ?? null,
+        city: o.city ?? null,
+        practiceTags: o.tags ?? [],
+        country: "India",
+      })
       .returning();
     return org;
   }
@@ -309,6 +325,8 @@ export async function upsertOrg(
   if (!org.website && o.website) fill.website = o.website;
   if (!org.domain && o.domain) fill.domain = o.domain;
   if (!org.city && o.city) fill.city = o.city;
+  const newTags = (o.tags ?? []).filter((t) => !org.practiceTags.includes(t));
+  if (newTags.length) fill.practiceTags = [...org.practiceTags, ...newTags];
   if (Object.keys(fill).length) [org] = await db.update(organizations).set(fill).where(eq(organizations.id, org.id)).returning();
   return org;
 }
@@ -323,7 +341,7 @@ const SourcesSchema = z.object({
 export type SourcesConfig = z.infer<typeof SourcesSchema>;
 
 const FirmsSchema = z.object({
-  firms: z.array(z.object({ name: z.string(), website: z.string().url().optional() })),
+  firms: z.array(z.object({ name: z.string(), website: z.string().url().optional(), boutique: z.boolean().optional() })),
 });
 
 async function readYaml(file: string) {
