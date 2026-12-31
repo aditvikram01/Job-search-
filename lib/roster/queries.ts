@@ -90,10 +90,18 @@ export async function listCities(db: Db): Promise<string[]> {
     .sort((a, b) => a.localeCompare(b));
 }
 
-export async function listOpportunities(db: Db, opts: { includeArchived?: boolean } = {}) {
+export async function listOpportunities(
+  db: Db,
+  opts: { includeArchived?: boolean; sort?: "fit" | "deadline"; minFit?: number } = {},
+) {
+  const where: SQL[] = [];
+  if (!opts.includeArchived) where.push(eq(opportunities.archived, false));
+  if (opts.minFit) where.push(sql`${opportunities.fitScore} >= ${opts.minFit}`);
+  const byDeadline = sql`${opportunities.deadline} asc nulls last`;
+  const byFit = sql`${opportunities.fitScore} desc nulls last`;
   return db
     .select()
     .from(opportunities)
-    .where(opts.includeArchived ? undefined : eq(opportunities.archived, false))
-    .orderBy(sql`${opportunities.deadline} asc nulls last`, asc(opportunities.title));
+    .where(where.length ? and(...where) : undefined)
+    .orderBy(...(opts.sort === "deadline" ? [byDeadline, byFit] : [byFit, byDeadline]), asc(opportunities.title));
 }

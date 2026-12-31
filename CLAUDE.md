@@ -15,7 +15,7 @@ Context file for Claude Code. Read this whole file before planning or writing co
 >
 > **Database driver:** node-postgres (`pg`) with `attachDatabasePool`, per Neon's guidance for Vercel. `DATABASE_URL` is the pooled Neon URL; migrations use `DATABASE_URL_UNPOOLED` (direct). Locally any Postgres works.
 >
-> **Neon project (production):** "Rasleen job search", `cool-fog-03603433`, branch `production` (`br-fragrant-recipe-b578mrb9`), database `neondb`, region `aws-us-east-2` (near Vercel's default `iad1`; keep functions in a US East region). Migrations 0000 and 0001 applied 2026-12-31. From a cloud session, which cannot open Postgres TCP connections, run migrations over Neon's HTTPS SQL endpoint (`drizzle-orm/neon-http` migrator with `NODE_USE_ENV_PROXY=1`); from a laptop, `npm run db:migrate` with `DATABASE_URL_UNPOOLED`.
+> **Neon project (production):** "Rasleen job search", `cool-fog-03603433`, branch `production` (`br-fragrant-recipe-b578mrb9`), database `neondb`, region `aws-us-east-2` (near Vercel's default `iad1`; keep functions in a US East region). Migrations 0000 to 0003 applied 2026-12-31. From a cloud session, which cannot open Postgres TCP connections, run migrations over Neon's HTTPS SQL endpoint (`drizzle-orm/neon-http` migrator with `NODE_USE_ENV_PROXY=1`); from a laptop, `npm run db:migrate` with `DATABASE_URL_UNPOOLED`.
 
 ## 1. What we are building
 
@@ -246,8 +246,9 @@ The deployed app cannot run Claude Code. At runtime, each pipeline stage is plai
 
 **Research notes (2026-12-31): Vaibhav Sisinty's "AI job hunt in 7 steps"** (youtube.com/watch?v=_YRSEH3D9aw, playbook at stayingahead.com/ai-job-hunt-playbook). Steps: 1) find roles with career-ops, freehire, JobSpy; 2) score each role strictly out of 5 with the biggest gap (4.5+ apply tonight, 4 to 4.4 this week, 3 to 3.9 only with a reason, under 3 skip); 3) tailor the CV, then a second check for overstated lines; 4) apply yourself, AI drafts only, watch for scams; 5) follow up without begging, ask for referrals; 6) mock interviews; 7) autopilot: new roles scored before 8 every morning. Mapping to this app: 1 = Phase 2 (law sources instead of tech boards); 2 = backlog item below; 3 = the critic (rule 3); 4 = Review mode and rule 4; 5 = Phase 4; 6 = out of scope; 7 = daily run + digest.
 
+**Built from the research:** fit scores (`lib/opportunities/fit.ts`, prompt `prompts/fit-scorer.md`). Each opportunity gets 1 to 5 in half steps, a reason, the biggest gap and the inventory IDs it rests on. Code limits the model: unknown IDs are dropped; with no real inventory item behind it the score is capped at 3; not eligible caps at 1.5, unclear eligibility at 4. Bands: 4.5+ "Apply now", 4 "Apply this week", 3 "Only with a good reason", under 3 "Skip". Scores are re-done when the inventory changes (hash). Scored in the daily opportunities run (after the sources) and by "Score up to 8 now" on the Opportunities page.
+
 **Backlog from the research (not built yet):**
-- Fit score 1 to 5 with the biggest gap for each new opportunity, strict, against `inventory.md`; sort and filter Opportunities by it.
 - Liveness check: re-open an opportunity's page before she drafts for it; flag closed or reposted listings.
 - Morning digest moves up from Phase 6: top 3 scored opportunities and replies, before 8 IST.
 

@@ -95,6 +95,8 @@ export async function buildWorkbook(
       source: o.source,
       note: o.note,
       archived: o.archived ? "Yes" : null,
+      fit: o.fitScore,
+      gap: o.fitGap,
     });
     if (o.deadline) row.getCell("deadline").numFmt = "dd mmm yyyy";
     row.alignment = { vertical: "top", wrapText: true };

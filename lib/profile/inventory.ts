@@ -34,6 +34,11 @@ export function parseWorkedWith(markdown: string): WorkedWith[] {
   return rows;
 }
 
+/** Every item ID in the inventory, like EX-TRI-8, AC-01 or EX-ISAIL-1. */
+export function parseInventoryIds(markdown: string): Set<string> {
+  return new Set([...markdown.matchAll(/\*\*([A-Z]{2,6}(?:-[A-Z]+)*-\d+)\*\*/g)].map((m) => m[1]));
+}
+
 /** The quoted phrases on the "Alumni signal" line. */
 export function parseAlumniSignals(markdown: string): string[] {
   const line = markdown.split("\n").find((l) => /alumni signal/i.test(l));

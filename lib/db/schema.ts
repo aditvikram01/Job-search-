@@ -214,6 +214,15 @@ export const opportunities = pgTable(
       .notNull()
       .defaultNow(),
     archived: boolean("archived").notNull().default(false),
+    // Strict fit against her inventory (lib/opportunities/fit.ts): 1 to 5 in
+    // half steps, why, the biggest gap, and the inventory IDs it rests on.
+    fitScore: real("fit_score"),
+    fitReason: text("fit_reason"),
+    fitGap: text("fit_gap"),
+    fitRefs: text("fit_refs").array().notNull().default([]),
+    // Hash of the inventory it was scored against; a new inventory = re-score.
+    fitInventoryHash: text("fit_inventory_hash"),
+    fitScoredAt: timestamp("fit_scored_at", { withTimezone: true }),
   },
   (t) => [uniqueIndex("opportunities_dedupe_key_idx").on(t.dedupeKey)],
 );

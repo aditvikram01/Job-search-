@@ -71,6 +71,7 @@ TEST_DATABASE_URL=postgres://user:pass@localhost:5432/outreach_test npm test
 - **People:** everyone you might write to. Warm leads (★) are always at the top. Tap a person to edit them, add an email, or open their LinkedIn.
 - **Import Excel:** pick your workbook, check the preview, then confirm. Importing the same file twice never creates duplicates. If the sheet disagrees with something you edited in the app, your version is kept and the person is marked “to check”.
 - **Find:** searches firm websites, legal-tech directories and job boards. Emails are only ever ones printed on a public page (“Found on a public page”) or guessed from the firm's confirmed pattern (“Guessed”, which can only become a draft). LinkedIn links come from search results; the app never opens LinkedIn.
+- **Opportunities:** each one is scored 1 to 5 against her experience, strictly: 4.5 and up “Apply now”, under 3 “Skip”, with the biggest gap and the CV items the score rests on. “Best fit first” and “Worth applying (3+)” sort and filter. Scores refresh when her experience list changes.
 - **Settings → Her experience:** paste the inventory once. People in its “worked with” table are marked as warm leads, here and in every search.
 - **Download Excel:** the same three sheets (TMT Firms, Legal Tech Founders, Opportunities), with warm leads highlighted.
 

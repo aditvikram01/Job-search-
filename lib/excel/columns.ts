@@ -67,7 +67,9 @@ export type OpportunityKey =
   | "url"
   | "source"
   | "note"
-  | "archived";
+  | "archived"
+  | "fit"
+  | "gap";
 
 export const OPPORTUNITY_COLUMNS: Column<OpportunityKey>[] = [
   { key: "title", header: "Title", width: 36, aliases: ["opportunity", "name", "role", "position", "programme", "program"] },
@@ -80,6 +82,9 @@ export const OPPORTUNITY_COLUMNS: Column<OpportunityKey>[] = [
   { key: "source", header: "Source", width: 18, aliases: ["found on", "via"] },
   { key: "note", header: "Note", width: 36, aliases: ["notes", "details", "description", "comments", "eligibility"] },
   { key: "archived", header: "Archived", width: 10, aliases: [] },
+  // Written on export; ignored on import (scores come from the app).
+  { key: "fit", header: "Fit (1-5)", width: 10, aliases: ["fit score", "fit"] },
+  { key: "gap", header: "Biggest gap", width: 40, aliases: [] },
 ];
 
 export function headerKey(text: string): string {

@@ -11,6 +11,7 @@ emails and quotes that don't appear literally on the page are dropped.
 | `enricher.md` | 1a/1b, one person's profile page | fast |
 | `scout-founders.md` | 1b, directories and articles | fast |
 | `scout-opportunity.md` | 1c, one listing page | fast |
+| `fit-scorer.md` | strict 1 to 5 fit of an opportunity against the inventory | fast |
 
 `verifier` and `warm-matcher` are deterministic code, not prompts:
 `lib/pipelines/verify.ts` and `lib/profile/inventory.ts`.

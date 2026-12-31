@@ -22,6 +22,13 @@
       "when": 1798712874490,
       "tag": "0002_discovery",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798716843484,
+      "tag": "0003_fit_scores",
+      "breakpoints": true
     }
   ]
 }

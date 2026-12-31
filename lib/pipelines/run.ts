@@ -15,6 +15,7 @@ import { cachedFetch, createRun, errorMessage, inlineStep, loadSources, RunLog, 
 import { discoverFirm } from "./discover-firms";
 import { discoverFounders } from "./discover-founders";
 import { archivePastDeadlines, discoverOpportunities } from "./discover-opps";
+import { scoreOpportunities } from "@/lib/opportunities/fit";
 
 export class NotConfiguredError extends Error {}
 
@@ -66,6 +67,7 @@ export type RunUnit =
   | { kind: "firm"; orgId: string }
   | { kind: "founders" }
   | { kind: "opportunity-source"; sourceIndex: number }
+  | { kind: "score" }
   | { kind: "finish" };
 
 /** One unit of a run. Never throws: failures are recorded on the run. */
@@ -87,6 +89,13 @@ export async function runUnit(runId: string, unit: RunUnit, deps?: Deps): Promis
     const d = deps ?? (await buildDeps(db));
     if (unit.kind === "firm") await discoverFirm(d, unit.orgId, log);
     if (unit.kind === "founders") await discoverFounders(d, log);
+    if (unit.kind === "score") {
+      const r = await scoreOpportunities(d, 15);
+      log.add(
+        r.message ??
+          `Scored ${r.scored} ${r.scored === 1 ? "opportunity" : "opportunities"} for fit${r.failed ? ` (${r.failed} couldn't be scored: ${r.firstError})` : ""}.`,
+      );
+    }
     if (unit.kind === "opportunity-source") {
       const cfg = await loadSources();
       const one: SourcesConfig = { ...cfg, opportunities: [cfg.opportunities[unit.sourceIndex]].filter(Boolean) };
@@ -106,7 +115,11 @@ export async function unitsFor(kind: "firms" | "founders" | "opportunities", org
   if (kind === "firms") return [{ kind: "firm", orgId: orgId! }, { kind: "finish" }];
   if (kind === "founders") return [{ kind: "founders" }, { kind: "finish" }];
   const cfg = await loadSources();
-  return [...cfg.opportunities.map((_, i) => ({ kind: "opportunity-source" as const, sourceIndex: i })), { kind: "finish" }];
+  return [
+    ...cfg.opportunities.map((_, i) => ({ kind: "opportunity-source" as const, sourceIndex: i })),
+    { kind: "score" },
+    { kind: "finish" },
+  ];
 }
 
 /** Create the run rows for a request: one per firm, so each shows its own result. */

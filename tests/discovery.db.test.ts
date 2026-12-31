@@ -19,6 +19,7 @@ import { createRun, inlineStep, loadSources, RunLog, type Deps } from "@/lib/pip
 import { discoverFirm } from "@/lib/pipelines/discover-firms";
 import { discoverFounders } from "@/lib/pipelines/discover-founders";
 import { archivePastDeadlines, discoverOpportunities } from "@/lib/pipelines/discover-opps";
+import { scoreOpportunities } from "@/lib/opportunities/fit";
 import { buildInventory } from "@/lib/profile/inventory";
 
 const url = process.env.TEST_DATABASE_URL;
@@ -134,6 +135,16 @@ const llm: Llm = {
           },
           { company: "Imaginary Legal AI", website: "", oneLiner: "x", founders: [{ name: "Nobody", role: "Founder" }], email: "" },
         ],
+      };
+    } else if (req.task === "fit-scorer") {
+      const ineligible = req.prompt.includes("Second-year moot fellowship");
+      out = {
+        score: ineligible ? 4.5 : 4.2,
+        reason: ineligible ? "Topic fits." : "Data protection internship matches her DPDP work.",
+        biggestGap: "No litigation experience.",
+        eligible: ineligible ? "no" : "yes",
+        eligibility: ineligible ? "Open to second-year students only." : "",
+        inventoryRefs: ["EX-EX-1", "EX-MADE-UP-9"],
       };
     } else if (req.task === "scout" && pageUrl.endsWith("/techlaw-internship")) {
       out = {
@@ -298,6 +309,32 @@ describe.skipIf(!url)("discovery against Postgres", () => {
     expect(ppl[0].emails.map((e) => [e.address, e.status, e.sourceUrl])).toEqual([["hello@lexbot.in", "found", "https://lexbot.in"]]);
     const [org] = await db.select().from(schema.organizations);
     expect([org.name, org.type, org.domain]).toEqual(["LexBot", "legal_tech", "lexbot.in"]);
+  });
+
+  it("scores opportunities strictly, against real inventory items only, and re-scores when the inventory changes", async () => {
+    const mk = (title: string) =>
+      db.insert(schema.opportunities).values({ title, type: "internship", dedupeKey: `title:${title}` }).returning().then((r) => r[0]);
+    const good = await mk("Data protection internship");
+    const bad = await mk("Second-year moot fellowship");
+    const inventory = buildInventory(readFileSync("profile.example/inventory.md", "utf8"), "file");
+    let calls = 0;
+    const counting = { object: async <T,>(req: LlmRequest<T>) => (calls++, llm.object(req)) };
+
+    expect(await scoreOpportunities({ db, llm: counting, inventory, now: deps.now }, 10)).toEqual({ scored: 2, failed: 0 });
+    const rows = Object.fromEntries((await db.select().from(schema.opportunities)).map((o) => [o.id, o]));
+    expect([rows[good.id].fitScore, rows[good.id].fitRefs, rows[good.id].fitGap]).toEqual([4, ["EX-EX-1"], "No litigation experience."]);
+    // Not eligible: capped, and the reason leads the gap.
+    expect(rows[bad.id].fitScore).toBe(1.5);
+    expect(rows[bad.id].fitGap).toMatch(/^Open to second-year students only\./);
+
+    // Same inventory: nothing to do.
+    expect((await scoreOpportunities({ db, llm: counting, inventory, now: deps.now }, 10)).scored).toBe(0);
+    expect(calls).toBe(2);
+    // Edited inventory: everything is re-scored.
+    const edited = buildInventory(`${inventory.markdown}\n- **EX-EX-2** Another item.`, "file");
+    expect((await scoreOpportunities({ db, llm: counting, inventory: edited, now: deps.now }, 10)).scored).toBe(2);
+    // No inventory: nothing is scored, with a clear message.
+    expect((await scoreOpportunities({ db, llm: counting, inventory: null, now: deps.now }, 10)).message).toMatch(/inventory/);
   });
 
   it("finds tech-law opportunities with real deadlines and archives past ones", async () => {
