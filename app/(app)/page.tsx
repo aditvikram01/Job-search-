@@ -36,12 +36,13 @@ export default async function TodayPage() {
       <div className="rounded-2xl border border-border bg-surface p-5">
         <h2 className="font-medium">Getting set up</h2>
         <p className="mt-1 text-sm text-muted">
-          The app is being built in phases. Login works now. Next up: your
-          list of people and the Excel import.
+          Your list of people and the Excel import are ready. Next up:
+          finding new firms, founders and opportunities automatically.
         </p>
-        <Link href="/settings" className="mt-3 inline-block text-sm font-medium text-accent">
-          Check system status →
-        </Link>
+        <div className="mt-3 flex gap-4 text-sm font-medium">
+          <Link href="/roster/import" className="text-accent">Import Excel →</Link>
+          <Link href="/settings" className="text-muted">System status</Link>
+        </div>
       </div>
     </section>
   );

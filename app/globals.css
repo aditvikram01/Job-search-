@@ -9,6 +9,7 @@
   --accent: #1d4ed8;
   --accent-soft: #dbeafe;
   --warm: #b45309;
+  --warm-soft: #fef3c7;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -21,6 +22,7 @@
     --accent: #60a5fa;
     --accent-soft: #1e3a8a;
     --warm: #f59e0b;
+    --warm-soft: #451a03;
   }
 }
 
@@ -33,6 +35,7 @@
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-warm: var(--warm);
+  --color-warm-soft: var(--warm-soft);
   --font-sans: var(--font-geist-sans);
 }
 

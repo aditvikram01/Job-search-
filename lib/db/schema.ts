@@ -17,6 +17,14 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+export type FieldConflict = {
+  field: string;
+  kept: string;
+  incoming: string;
+  source: string;
+  at: string;
+};
+
 const id = () => uuid("id").primaryKey().defaultRandom();
 const createdAt = () =>
   timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
@@ -105,6 +113,8 @@ export const organizations = pgTable(
   {
     id: id(),
     name: text("name").notNull(),
+    // Normalised name (lib/roster/normalize.ts) for matching without a domain.
+    nameKey: text("name_key").notNull(),
     type: orgType("type").notNull().default("other"),
     website: text("website"),
     domain: text("domain"),
@@ -117,7 +127,10 @@ export const organizations = pgTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [index("organizations_domain_idx").on(t.domain)],
+  (t) => [
+    index("organizations_domain_idx").on(t.domain),
+    index("organizations_name_key_idx").on(t.nameKey),
+  ],
 );
 
 export const people = pgTable(
@@ -142,6 +155,12 @@ export const people = pgTable(
     sourceUrls: text("source_urls").array().notNull().default([]),
     // Fields a human edited; imports never overwrite these (merge rule).
     humanEditedFields: text("human_edited_fields").array().notNull().default([]),
+    // Values an import wanted to write over a human edit (section 5 merge
+    // rule): kept here so she can pick one on the contact page.
+    conflicts: jsonb("conflicts").$type<FieldConflict[]>().notNull().default([]),
+    notes: text("notes"),
+    // The person's own office; falls back to the firm's city.
+    city: text("city"),
     // Per-contact cadence override (section 6.3); null = inherit.
     cadenceId: text("cadence_id"),
     createdAt: createdAt(),
@@ -186,7 +205,9 @@ export const opportunities = pgTable(
     // Only a real parsed date; otherwise deadline_text (never guess).
     deadline: date("deadline"),
     deadlineText: text("deadline_text"),
-    url: text("url").notNull(),
+    url: text("url"),
+    // Normalised URL, or title + organisation when there is no URL.
+    dedupeKey: text("dedupe_key").notNull(),
     source: text("source"),
     note: text("note"),
     firstSeenAt: timestamp("first_seen_at", { withTimezone: true })
@@ -194,7 +215,7 @@ export const opportunities = pgTable(
       .defaultNow(),
     archived: boolean("archived").notNull().default(false),
   },
-  (t) => [uniqueIndex("opportunities_url_idx").on(t.url)],
+  (t) => [uniqueIndex("opportunities_dedupe_key_idx").on(t.dedupeKey)],
 );
 
 export const senderAccounts = pgTable("sender_accounts", {
