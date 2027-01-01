@@ -23,9 +23,16 @@ export type RosterFilters = {
   emailStatus?: EmailStatus | "none";
   city?: string;
   q?: string;
+  /** "closeness" (default): adjacency to her projects first. "warm": warm leads first. */
+  sort?: "closeness" | "warm";
 };
 
-/** Warm leads first everywhere (CLAUDE.md 6.1), then by firm and name. */
+/**
+ * Default order: closest work to her projects first (CLAUDE.md section 15,
+ * decision 3), warm leads breaking ties. "warm" keeps the old warm-first order.
+ */
+const warmRank = sql`case when ${people.warmType} = 'worked_with' then 0 when ${people.warmType} <> 'none' then 1 else 2 end`;
+
 export async function listPeople(db: Db, f: RosterFilters = {}): Promise<RosterPerson[]> {
   const where: SQL[] = [];
   if (f.arena) where.push(eq(people.arena, f.arena));
@@ -43,7 +50,9 @@ export async function listPeople(db: Db, f: RosterFilters = {}): Promise<RosterP
     .leftJoin(organizations, eq(people.orgId, organizations.id))
     .where(where.length ? and(...where) : undefined)
     .orderBy(
-      sql`case when ${people.warmType} = 'worked_with' then 0 when ${people.warmType} <> 'none' then 1 else 2 end`,
+      ...(f.sort === "warm"
+        ? [warmRank, sql`${people.matchScore} desc nulls last`]
+        : [sql`${people.matchScore} desc nulls last`, warmRank]),
       asc(organizations.name),
       asc(people.name),
     );

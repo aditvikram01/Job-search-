@@ -21,6 +21,7 @@ import {
 import {
   columnLookup,
   headerKey,
+  SHEETS,
   OPPORTUNITY_COLUMNS,
   PERSON_COLUMNS,
   type OpportunityKey,
@@ -164,6 +165,8 @@ export async function parseWorkbook(
 
   for (const sheet of wb.worksheets) {
     if (sheet.state !== "visible") continue;
+    // The Outreach tab is a view of the other sheets, not data to import.
+    if (sheet.name.trim().toLowerCase() === SHEETS.outreach.toLowerCase()) continue;
     let kind = sheetKind(sheet.name);
     let header = kind === "opportunities" ? findHeader(sheet, oppLookup) : findHeader(sheet, personLookup);
 

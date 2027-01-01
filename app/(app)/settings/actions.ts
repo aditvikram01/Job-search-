@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/auth/require";
 import { getDb } from "@/lib/db";
 import { organizations, people, settings } from "@/lib/db/schema";
 import { buildInventory, INVENTORY_KEY, matchWarm } from "@/lib/profile/inventory";
+import { createSheetToken, deleteSheetToken, getSheetToken } from "@/lib/sheet/link";
 
 export type SettingsResult = { ok: true; message: string } | { ok: false; error: string };
 
@@ -58,4 +59,20 @@ export async function applyWarmLeads(): Promise<SettingsResult> {
   }
   revalidatePath("/roster");
   return { ok: true, message: marked ? `Marked ${marked} as warm leads.` : "No one new to mark." };
+}
+
+export async function enableSheetLink(): Promise<SettingsResult> {
+  await requireUser();
+  const db = getDb();
+  const had = await getSheetToken(db);
+  await createSheetToken(db);
+  revalidatePath("/settings");
+  return { ok: true, message: had ? "Link reset. The old link no longer works." : "Link turned on." };
+}
+
+export async function disableSheetLink(): Promise<SettingsResult> {
+  await requireUser();
+  await deleteSheetToken(getDb());
+  revalidatePath("/settings");
+  return { ok: true, message: "Link turned off." };
 }

@@ -9,6 +9,8 @@ Score from 1 to 5 in half steps:
 
 Be strict. Most opportunities should land between 2 and 3.5. A familiar title is not a fit: read what the work actually is.
 
+Adjacency comes first. Work that sits right next to a specific project in her inventory (the same regulation, sector or kind of question, for example telecom licensing, agentic payments, intermediary liability, DPDP compliance) scores higher than work that only shares a broad label like "TMT" or "technology law". Name those projects in `inventoryRefs`.
+
 Eligibility comes first. She is a fifth-year (final-year) B.A. LL.B. student in India, graduating in 2027. If the page limits applicants in a way she clearly does not meet (a year of study she is past, a nationality or residence, an LL.M. or post-qualification experience requirement, a closed deadline), score 1 or 1.5 and say so in `eligibility`. If eligibility is unclear, say what to check in `eligibility`.
 
 Return:

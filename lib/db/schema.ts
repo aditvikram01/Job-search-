@@ -161,6 +161,13 @@ export const people = pgTable(
     notes: text("notes"),
     // The person's own office; falls back to the firm's city.
     city: text("city"),
+    // How close their work is to her past projects (lib/people/match.ts):
+    // 1 to 5, why, and the inventory IDs it rests on. Adjacency ranks first.
+    matchScore: real("match_score"),
+    matchReason: text("match_reason"),
+    matchRefs: text("match_refs").array().notNull().default([]),
+    matchInventoryHash: text("match_inventory_hash"),
+    matchScoredAt: timestamp("match_scored_at", { withTimezone: true }),
     // Per-contact cadence override (section 6.3); null = inherit.
     cadenceId: text("cadence_id"),
     createdAt: createdAt(),

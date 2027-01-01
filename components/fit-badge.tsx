@@ -1,4 +1,5 @@
 import { fitBand } from "@/lib/opportunities/fit";
+import { matchBand } from "@/lib/people/match";
 
 const TONE = {
   great: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300",
@@ -12,6 +13,21 @@ export function FitBadge({ score }: { score: number | null }) {
     return <span className="rounded-full bg-stone-100 px-2 py-0.5 text-xs text-muted dark:bg-stone-900">Not scored yet</span>;
   }
   const band = fitBand(score);
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${TONE[band.tone]}`}>
+      <span className="font-semibold">{score.toFixed(1)}</span>
+      <span aria-hidden>·</span>
+      {band.label}
+    </span>
+  );
+}
+
+/** Closeness of a person's work to her projects. */
+export function MatchBadge({ score }: { score: number | null }) {
+  if (score == null) {
+    return <span className="rounded-full bg-stone-100 px-2 py-0.5 text-xs text-muted dark:bg-stone-900">Not ranked yet</span>;
+  }
+  const band = matchBand(score);
   return (
     <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${TONE[band.tone]}`}>
       <span className="font-semibold">{score.toFixed(1)}</span>

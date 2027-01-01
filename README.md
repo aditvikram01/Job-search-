@@ -50,6 +50,27 @@ All free tiers except a little OpenAI usage.
 4. Optional: `HUNTER_API_KEY` (free tier) for partners' and warm leads' emails, `JINA_API_KEY` for script-heavy sites.
 5. Open **Find**, tap **Add suggested firms**, then **Find people** on one firm to try it.
 
+## Every key, by step
+
+| When | Key | Where it comes from | Cost |
+|---|---|---|---|
+| Now (login + database) | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Neon console → project → Connect (pooled and direct) | Free |
+| Now | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Google Cloud → Credentials → OAuth client ID (Web) | Free |
+| Now | `AUTH_SECRET`, `TOKEN_ENCRYPTION_KEY` | Generate: `openssl rand -base64 32` (one each) | Free |
+| Now | `ALLOWED_EMAILS` | Your Gmail and hers, comma-separated | — |
+| Now (Find, scores) | `OPENAI_API_KEY`, `LLM_MODEL_FAST` | platform.openai.com; a small, cheap model name | A few $/month |
+| Now | `SEARCH_PROVIDER`, `SEARCH_API_KEY` | tavily.com (or Brave / Exa) | Free tier |
+| Now | `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY` | Vercel Marketplace → Inngest (set automatically) | Free tier |
+| Optional | `LLM_PRICE_INPUT_PER_MTOK`, `LLM_PRICE_OUTPUT_PER_MTOK` | OpenAI pricing page; turns on the monthly cap | — |
+| Optional | `APP_URL` | Your app's URL, for links in the sheets | — |
+| Step 2 (drafts) | `LLM_MODEL_DRAFT` | A stronger OpenAI model name, for writing | A few $/month |
+| Step 2 | `BLOB_READ_WRITE_TOKEN` | Vercel → Storage → Blob (stores her CV) | Free tier |
+| Step 2 | Gmail | Same Google OAuth client: enable the Gmail API and add the `gmail.compose` scope | Free |
+| Step 3 (wider search) | `APOLLO_API_KEY` | apollo.io → Settings → API | Credits per email |
+| Step 3 | `FIRECRAWL_API_KEY` | firecrawl.dev | Free credits, then paid |
+| Step 3 | `TINYFISH_API_KEY` | TinyFish | Free credits, then paid |
+| Step 3 | `JOBSPY_INGEST_TOKEN` | Generate; also saved as a GitHub Actions secret | Free |
+
 ## Local development
 
 ```bash
@@ -68,7 +89,8 @@ TEST_DATABASE_URL=postgres://user:pass@localhost:5432/outreach_test npm test
 
 ## Using it (for Rasleen)
 
-- **People:** everyone you might write to. Warm leads (★) are always at the top. Tap a person to edit them, add an email, or open their LinkedIn.
+- **People:** a sheet with Name, Position, Email, Company, Team and work, Status and Action. People whose work is closest to her own projects come first (each with the reason and the CV items it rests on); “Warm leads first” switches the order. Change Status straight from the sheet. Tap a name to edit, add an email or open LinkedIn.
+- **Google Sheets:** Settings → “Open the sheet in Google Sheets” gives a formula to paste into a sheet; it stays up to date. Reset or turn it off any time.
 - **Import Excel:** pick your workbook, check the preview, then confirm. Importing the same file twice never creates duplicates. If the sheet disagrees with something you edited in the app, your version is kept and the person is marked “to check”.
 - **Find:** searches firm websites, legal-tech directories and job boards. Emails are only ever ones printed on a public page (“Found on a public page”) or guessed from the firm's confirmed pattern (“Guessed”, which can only become a draft). LinkedIn links come from search results; the app never opens LinkedIn.
 - **Opportunities:** each one is scored 1 to 5 against her experience, strictly: 4.5 and up “Apply now”, under 3 “Skip”, with the biggest gap and the CV items the score rests on. “Best fit first” and “Worth applying (3+)” sort and filter. Scores refresh when her experience list changes.

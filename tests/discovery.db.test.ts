@@ -20,6 +20,8 @@ import { discoverFirm } from "@/lib/pipelines/discover-firms";
 import { discoverFounders } from "@/lib/pipelines/discover-founders";
 import { archivePastDeadlines, discoverOpportunities } from "@/lib/pipelines/discover-opps";
 import { scoreOpportunities } from "@/lib/opportunities/fit";
+import { matchPeople } from "@/lib/people/match";
+import { listPeople } from "@/lib/roster/queries";
 import { buildInventory } from "@/lib/profile/inventory";
 
 const url = process.env.TEST_DATABASE_URL;
@@ -136,6 +138,11 @@ const llm: Llm = {
           { company: "Imaginary Legal AI", website: "", oneLiner: "x", founders: [{ name: "Nobody", role: "Founder" }], email: "" },
         ],
       };
+    } else if (req.task === "match-scorer") {
+      const telecom = req.prompt.includes("telecom");
+      out = telecom
+        ? { score: 4.6, reason: "Telecom licensing, next to her DoT work.", inventoryRefs: ["EX-EX-1", "EX-GHOST-3"] }
+        : { score: 4, reason: "Generic.", inventoryRefs: [] };
     } else if (req.task === "fit-scorer") {
       const ineligible = req.prompt.includes("Second-year moot fellowship");
       out = {
@@ -335,6 +342,28 @@ describe.skipIf(!url)("discovery against Postgres", () => {
     expect((await scoreOpportunities({ db, llm: counting, inventory: edited, now: deps.now }, 10)).scored).toBe(2);
     // No inventory: nothing is scored, with a clear message.
     expect((await scoreOpportunities({ db, llm: counting, inventory: null, now: deps.now }, 10)).message).toMatch(/inventory/);
+  });
+
+  it("ranks people by how close their work is to hers, and the sheet lists the closest first", async () => {
+    const firms = await seedFirms();
+    await runFirms(firms.slice(0, 1)); // Asha (telecom), Vikram, Meera
+    const inventory = buildInventory(readFileSync("profile.example/inventory.md", "utf8"), "file");
+    const r = await matchPeople({ db, llm, inventory, now: deps.now }, 10);
+    expect(r).toMatchObject({ scored: 3, failed: 0 });
+
+    const ppl = Object.fromEntries((await db.select().from(schema.people)).map((p) => [p.name, p]));
+    // Asha's hook mentions telecom: a real project behind it; the ghost ID is dropped.
+    expect([ppl["Asha Rao"].matchScore, ppl["Asha Rao"].matchRefs]).toEqual([4.5, ["EX-EX-1"]]);
+    // No project behind it: capped at 2.5.
+    expect(ppl["Vikram Shah"].matchScore).toBe(2.5);
+
+    const sheet = await listPeople(db);
+    expect(sheet[0].name).toBe("Asha Rao");
+
+    // Same inventory: nothing to redo. Edited inventory: everyone again.
+    expect((await matchPeople({ db, llm, inventory, now: deps.now }, 10)).scored).toBe(0);
+    const edited = buildInventory(`${inventory.markdown}\n- **EX-EX-9** New.`, "file");
+    expect((await matchPeople({ db, llm, inventory: edited, now: deps.now }, 10)).scored).toBe(3);
   });
 
   it("finds tech-law opportunities with real deadlines and archives past ones", async () => {

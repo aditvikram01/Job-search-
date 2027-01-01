@@ -8,6 +8,9 @@ import { requireUser } from "@/lib/auth/require";
 import { getDb } from "@/lib/db";
 import { emails, opportunities, organizations, people, type FieldConflict } from "@/lib/db/schema";
 import { runImport, type ImportReport } from "@/lib/excel/import";
+import { llmFromEnv } from "@/lib/integrations/llm";
+import { matchPeople } from "@/lib/people/match";
+import { loadInventory } from "@/lib/profile/inventory";
 import { parseWorkbook } from "@/lib/excel/parse";
 import {
   ARENAS,
@@ -314,4 +317,37 @@ export async function setOpportunityArchived(id: string, archived: boolean) {
   await requireUser();
   await getDb().update(opportunities).set({ archived }).where(eq(opportunities.id, id));
   revalidatePath("/opportunities");
+}
+
+const StageInput = z.enum(STAGES);
+
+/** The sheet's Status dropdown. Her choice counts as a human edit. */
+export async function setStatus(personId: string, stage: string): Promise<ActionResult> {
+  await requireUser();
+  const parsed = StageInput.safeParse(stage);
+  if (!parsed.success) return { ok: false, error: "Unknown status." };
+  const db = getDb();
+  const [p] = await db.select({ edited: people.humanEditedFields }).from(people).where(eq(people.id, personId)).limit(1);
+  if (!p) return { ok: false, error: "This contact no longer exists." };
+  await db
+    .update(people)
+    .set({ stage: parsed.data, humanEditedFields: [...new Set([...p.edited, "stage"])] })
+    .where(eq(people.id, personId));
+  revalidatePath("/roster");
+  revalidatePath(`/roster/${personId}`);
+  return { ok: true, message: "Saved." };
+}
+
+/** Rank a handful by closeness now, inside the request. */
+export async function rankNow(): Promise<ActionResult> {
+  await requireUser();
+  if (!process.env.OPENAI_API_KEY || !process.env.LLM_MODEL_FAST) {
+    return { ok: false, error: "Add OPENAI_API_KEY and LLM_MODEL_FAST in Vercel first." };
+  }
+  const db = getDb();
+  const r = await matchPeople({ db, llm: llmFromEnv(db), inventory: await loadInventory(db), now: () => new Date() }, 10);
+  revalidatePath("/roster");
+  if (r.message) return { ok: false, error: r.message };
+  if (r.scored === 0 && r.failed > 0) return { ok: false, error: `Couldn't rank: ${r.firstError}` };
+  return { ok: true, message: `Ranked ${r.scored}.${r.failed ? ` ${r.failed} couldn't be ranked.` : ""}` };
 }

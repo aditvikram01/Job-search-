@@ -11,13 +11,15 @@ Context file for Claude Code. Read this whole file before planning or writing co
 >
 > **Discovery invariants (tested):** an email is "found" only if it appears on a fetched page, which is its source; "pattern" only from 2+ confirmed addresses at the domain and a domain with MX; names, roles, quotes and deadlines the LLM returns are dropped unless they appear on the page; LinkedIn URLs only from search snippets naming person and org; discovery fills empty fields only. Inngest replays function bodies, so every side effect sits inside a step (one step per firm / founders run / opportunity source). Before pushing, run the `release` skill.
 >
+> **Step 1 of the 2027-01-01 plan built:** the People page is the 7-column sheet (`app/(app)/roster/page.tsx`), closeness scores for people (`lib/people/match.ts`, `prompts/match-scorer.md`; no real project behind it caps at 2.5) rank it by default, the Excel download's first tab is "Outreach" (skipped on import), and `/api/sheet?token=` serves the same rows as CSV for Google Sheets (`lib/sheet/`; formula-looking cells escaped). Draft buttons are placeholders until step 2 (Gmail drafts).
+>
 > **Product decisions (2027-01-01), section 15 overrides older sections:** the app drafts, she sends (Gmail drafts with her CV; `gmail.compose` only); the main screen is a 7-column sheet; adjacency to her past projects ranks first; Apollo.io for emails; JobSpy capped at 20 public listings a day (rule 2 exception, never evading blocks).
 >
 > **Scope (decided 2026-12-31):** built for Rasleen first (2 users). A public multi-user version that wraps Aditya's Instinct email agent is a later idea, not in scope now.
 >
 > **Database driver:** node-postgres (`pg`) with `attachDatabasePool`, per Neon's guidance for Vercel. `DATABASE_URL` is the pooled Neon URL; migrations use `DATABASE_URL_UNPOOLED` (direct). Locally any Postgres works.
 >
-> **Neon project (production):** "Rasleen job search", `cool-fog-03603433`, branch `production` (`br-fragrant-recipe-b578mrb9`), database `neondb`, region `aws-us-east-2` (near Vercel's default `iad1`; keep functions in a US East region). Migrations 0000 to 0003 applied 2026-12-31. From a cloud session, which cannot open Postgres TCP connections, run migrations over Neon's HTTPS SQL endpoint (`drizzle-orm/neon-http` migrator with `NODE_USE_ENV_PROXY=1`); from a laptop, `npm run db:migrate` with `DATABASE_URL_UNPOOLED`.
+> **Neon project (production):** "Rasleen job search", `cool-fog-03603433`, branch `production` (`br-fragrant-recipe-b578mrb9`), database `neondb`, region `aws-us-east-2` (near Vercel's default `iad1`; keep functions in a US East region). Migrations 0000 to 0004 applied (latest 2027-01-01). From a cloud session, which cannot open Postgres TCP connections, run migrations over Neon's HTTPS SQL endpoint (`drizzle-orm/neon-http` migrator with `NODE_USE_ENV_PROXY=1`); from a laptop, `npm run db:migrate` with `DATABASE_URL_UNPOOLED`.
 
 ## 1. What we are building
 
@@ -322,7 +324,12 @@ JINA_API_KEY=              # optional
 HUNTER_API_KEY=            # optional, free tier
 INNGEST_EVENT_KEY=
 INNGEST_SIGNING_KEY=
-BLOB_READ_WRITE_TOKEN=
+BLOB_READ_WRITE_TOKEN=     # step 2: her CV file
+APP_URL=                   # https://<your-app>.vercel.app, for links in sheets (Vercel's own URL is used if unset)
+APOLLO_API_KEY=            # step 3
+FIRECRAWL_API_KEY=         # step 3
+TINYFISH_API_KEY=          # step 3
+JOBSPY_INGEST_TOKEN=       # step 3: shared secret for the daily GitHub Actions job
 ```
 
 ## 13. Repo layout

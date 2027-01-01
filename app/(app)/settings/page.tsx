@@ -6,7 +6,10 @@ import { getDb } from "@/lib/db";
 import { settings } from "@/lib/db/schema";
 import { monthSpendUsd } from "@/lib/integrations/llm";
 import { buildInventory, INVENTORY_KEY } from "@/lib/profile/inventory";
-import { applyWarmLeads, saveInventory } from "./actions";
+import { SheetLinkCard } from "@/components/sheet-link";
+import { getSheetToken } from "@/lib/sheet/link";
+import { appBaseUrl } from "@/lib/sheet/rows";
+import { applyWarmLeads, disableSheetLink, enableSheetLink, saveInventory } from "./actions";
 import { envStatus } from "@/lib/env";
 import { dbStatus } from "@/lib/status";
 
@@ -44,6 +47,9 @@ export default async function SettingsPage() {
   const inv = inventoryMd ? buildInventory(inventoryMd, "database") : null;
   const usage = ready ? await monthSpendUsd(getDb()) : null;
   const budget = Number(process.env.LLM_MONTHLY_BUDGET_USD) || null;
+  const sheetToken = ready ? await getSheetToken(getDb()) : null;
+  const base = appBaseUrl() ?? "";
+  const formula = sheetToken ? `=IMPORTDATA("${base}/api/sheet?token=${sheetToken}")` : null;
 
   return (
     <section className="space-y-6">
@@ -67,6 +73,15 @@ export default async function SettingsPage() {
           </p>
           <div className="mt-3">
             <InventoryEditor initial={inventoryMd} save={saveInventory} applyWarm={applyWarmLeads} />
+          </div>
+        </div>
+      )}
+
+      {ready && (
+        <div className="rounded-2xl border border-border bg-surface p-5">
+          <h2 className="font-medium">Open the sheet in Google Sheets</h2>
+          <div className="mt-3">
+            <SheetLinkCard formula={formula} enable={enableSheetLink} disable={disableSheetLink} />
           </div>
         </div>
       )}

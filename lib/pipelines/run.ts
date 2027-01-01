@@ -16,6 +16,7 @@ import { discoverFirm } from "./discover-firms";
 import { discoverFounders } from "./discover-founders";
 import { archivePastDeadlines, discoverOpportunities } from "./discover-opps";
 import { scoreOpportunities } from "@/lib/opportunities/fit";
+import { matchPeople } from "@/lib/people/match";
 
 export class NotConfiguredError extends Error {}
 
@@ -68,6 +69,7 @@ export type RunUnit =
   | { kind: "founders" }
   | { kind: "opportunity-source"; sourceIndex: number }
   | { kind: "score" }
+  | { kind: "match" }
   | { kind: "finish" };
 
 /** One unit of a run. Never throws: failures are recorded on the run. */
@@ -96,6 +98,13 @@ export async function runUnit(runId: string, unit: RunUnit, deps?: Deps): Promis
           `Scored ${r.scored} ${r.scored === 1 ? "opportunity" : "opportunities"} for fit${r.failed ? ` (${r.failed} couldn't be scored: ${r.firstError})` : ""}.`,
       );
     }
+    if (unit.kind === "match") {
+      const r = await matchPeople(d, 10);
+      log.add(
+        r.message ??
+          `Ranked ${r.scored} ${r.scored === 1 ? "person" : "people"} by how close their work is to hers${r.failed ? ` (${r.failed} couldn't be ranked: ${r.firstError})` : ""}.`,
+      );
+    }
     if (unit.kind === "opportunity-source") {
       const cfg = await loadSources();
       const one: SourcesConfig = { ...cfg, opportunities: [cfg.opportunities[unit.sourceIndex]].filter(Boolean) };
@@ -112,8 +121,8 @@ export async function runUnit(runId: string, unit: RunUnit, deps?: Deps): Promis
 
 /** The units a run of this kind is made of. */
 export async function unitsFor(kind: "firms" | "founders" | "opportunities", orgId?: string): Promise<RunUnit[]> {
-  if (kind === "firms") return [{ kind: "firm", orgId: orgId! }, { kind: "finish" }];
-  if (kind === "founders") return [{ kind: "founders" }, { kind: "finish" }];
+  if (kind === "firms") return [{ kind: "firm", orgId: orgId! }, { kind: "match" }, { kind: "finish" }];
+  if (kind === "founders") return [{ kind: "founders" }, { kind: "match" }, { kind: "finish" }];
   const cfg = await loadSources();
   return [
     ...cfg.opportunities.map((_, i) => ({ kind: "opportunity-source" as const, sourceIndex: i })),

@@ -4,6 +4,7 @@
  *   TEST_DATABASE_URL=postgres://dev:dev@localhost:5432/outreach_test npm test
  */
 import { eq, sql } from "drizzle-orm";
+import ExcelJS from "exceljs";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
@@ -111,6 +112,14 @@ describe.skipIf(!url)("Excel import against Postgres", () => {
     expect(peopleList[0].name).toBe("Alex Partner");
 
     const file = await buildWorkbook(peopleList, await listOpportunities(db, { includeArchived: true }));
+    // First tab: the 7-column sheet, skipped on import.
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(file as unknown as ExcelJS.Buffer);
+    expect(wb.worksheets[0].name).toBe("Outreach");
+    expect((wb.worksheets[0].getRow(1).values as unknown[]).slice(1)).toEqual([
+      "Name", "Position", "Email", "Company", "Team and work", "Status", "Action",
+    ]);
+    expect(wb.worksheets[0].rowCount).toBe(1 + peopleList.length);
     const parsed = await parseWorkbook(file, "export.xlsx");
     expect(parsed.issues.filter((i) => !i.message.includes("not recognised; kept as a note"))).toEqual([]);
     const report = await runImport(db, parsed, { dryRun: false, source: "export.xlsx" });

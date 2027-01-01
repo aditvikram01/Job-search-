@@ -9,6 +9,7 @@ import {
 } from "@/lib/roster/normalize";
 import type { RosterPerson } from "@/lib/roster/queries";
 import type { opportunities } from "@/lib/db/schema";
+import { appBaseUrl, SHEET_COLUMNS, sheetRow } from "@/lib/sheet/rows";
 import { OPPORTUNITY_COLUMNS, PERSON_COLUMNS, SHEETS, type Column } from "./columns";
 
 type Opportunity = typeof opportunities.$inferSelect;
@@ -70,6 +71,23 @@ export async function buildWorkbook(
   const wb = new ExcelJS.Workbook();
   wb.creator = "Outreach Desk";
   wb.created = new Date();
+
+  // First tab: the 7-column sheet she works from, closest work first.
+  const base = appBaseUrl();
+  const outreach = wb.addWorksheet(SHEETS.outreach, { views: [{ state: "frozen", ySplit: 1 }] });
+  outreach.columns = SHEET_COLUMNS.map((c) => ({
+    header: c,
+    key: c,
+    width: c === "Team and work" ? 50 : c === "Email" ? 36 : c === "Action" ? 18 : 22,
+  }));
+  outreach.getRow(1).font = { bold: true };
+  outreach.getRow(1).fill = HEADER_FILL;
+  for (const p of peopleList) {
+    const r = sheetRow(p, base);
+    const row = outreach.addRow({ ...r, Action: r.Action ? { text: "Open", hyperlink: r.Action } : "" });
+    if (p.warmType !== "none") row.fill = WARM_FILL;
+    row.alignment = { vertical: "top", wrapText: true };
+  }
 
   const sheets = {
     tech_law: addSheet(wb, SHEETS.firms, PERSON_COLUMNS),

@@ -4,6 +4,8 @@
  */
 
 export const SHEETS = {
+  // A read-only view (the 7-column sheet); import skips it.
+  outreach: "Outreach",
   firms: "TMT Firms",
   founders: "Legal Tech Founders",
   opportunities: "Opportunities",
