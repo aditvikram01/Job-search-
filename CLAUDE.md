@@ -199,7 +199,7 @@ Three modes, chosen per contact or per batch from the roster (multi-select):
   - A sequence is **pinned to the account that sent its first email**. Follow-ups must come from the same account to stay in the same thread, so the sender can't be changed mid-sequence. Disconnecting an account pauses its active sequences and shows "Reconnect or stop N sequences".
   - The 25/day cap applies per account and also as a global total (both configurable).
   - Reply detection runs over every connected account.
-  - If `rgnul.ac.in` blocks third-party apps, connecting it just fails with a clear message and she uses a personal Gmail instead. No code change needed.
+  - If `rgnul.ac.in` blocks third-party apps, connecting it just fails with a clear message and she uses a personal Gmail instead. No code change needed. (Sign-in checked 2027-01-01: not blocked.)
 - Login (Auth.js) and sending accounts are separate. She logs in with one Google account, and sending accounts are linked Gmail connections stored in `sender_accounts`.
 - Store refresh tokens encrypted at rest (AES-GCM with a key in env).
 - Respect Gmail sending limits; our own cap (25/day) is far below them.
@@ -368,7 +368,8 @@ These override anything above that says otherwise.
 4. **Emails: Apollo.io** added after firm pages and pattern-guessing. Apollo "verified" maps to `verified` (source "Apollo.io"), Apollo "guessed" to `pattern` (drafts only), nothing to no address. Key: `APOLLO_API_KEY`. Uses Apollo credits, so it runs for people she chooses to draft to.
 5. **Wider sources:** Firecrawl and TinyFish for search and page reading, search-engine results for LinkedIn/Naukri/Indeed listings (links and snippets), all firms' careers pages, public job feeds of tech companies for in-house legal roles, more Indian law job boards, and JobSpy within the rule 2 exception (20 a day). JobSpy is Python, so it runs as a daily GitHub Actions job that posts results to the app.
 6. **Resume:** attach her own uploaded CV as is. Discovery terms and ranking are tuned from her CV and inventory.
-7. **Later: a tool for other lawyers.** Keep everything user-specific in the user layer (uploaded CV, inventory, keys), never in code, so the multi-user version needs no rewrite.
+7. **Later: a tool for other lawyers.** Keep everything user-specific in the user layer (uploaded CV, inventory, keys), never in code, so the multi-user version needs no rewrite. Going public means: Google brand verification for sign-in; Google app verification for `gmail.compose` (a sensitive scope: free, privacy policy + demo video; no paid security audit, which only restricted scopes like `gmail.readonly` need); a 100-user cap and "unverified app" warning until then. Many Indian firms use Microsoft 365, so plan "Sign in with Microsoft" + Outlook drafts (Microsoft Graph) behind the same draft interface.
+8. **Her sign-in (2027-01-01):** her RGNUL Google account, checked and not blocked for sign-in. Gmail draft access from the RGNUL Workspace is confirmed only by the first real "Draft mail" test. The Google Cloud project is owned by Aditya's personal account; audience External; both addresses are test users.
 
 ## 16. Still open
 
