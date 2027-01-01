@@ -1,0 +1,9 @@
+{
+  "cooldown_minutes": 15,
+  "data_stopped_after_seconds": 120,
+  "rules": [
+    {"stock": "RELIANCE", "type": "drop_from_high", "percent": 2},
+    {"stock": "NIFTY", "type": "fast_drop", "percent": 0.5, "minutes": 10},
+    {"stock": "TCS", "type": "below_price", "price": 3000}
+  ]
+}
