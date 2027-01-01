@@ -11,6 +11,8 @@ Context file for Claude Code. Read this whole file before planning or writing co
 >
 > **Discovery invariants (tested):** an email is "found" only if it appears on a fetched page, which is its source; "pattern" only from 2+ confirmed addresses at the domain and a domain with MX; names, roles, quotes and deadlines the LLM returns are dropped unless they appear on the page; LinkedIn URLs only from search snippets naming person and org; discovery fills empty fields only. Inngest replays function bodies, so every side effect sits inside a step (one step per firm / founders run / opportunity source). Before pushing, run the `release` skill.
 >
+> **Product decisions (2027-01-01), section 15 overrides older sections:** the app drafts, she sends (Gmail drafts with her CV; `gmail.compose` only); the main screen is a 7-column sheet; adjacency to her past projects ranks first; Apollo.io for emails; JobSpy capped at 20 public listings a day (rule 2 exception, never evading blocks).
+>
 > **Scope (decided 2026-12-31):** built for Rasleen first (2 users). A public multi-user version that wraps Aditya's Instinct email agent is a later idea, not in scope now.
 >
 > **Database driver:** node-postgres (`pg`) with `attachDatabasePool`, per Neon's guidance for Vercel. `DATABASE_URL` is the pooled Neon URL; migrations use `DATABASE_URL_UNPOOLED` (direct). Locally any Postgres works.
@@ -48,7 +50,8 @@ Patterns borrowed from `career-ops-hq/career-ops` (formerly `santifer/career-ops
 ## 3. Hard rules for anyone (human or agent) working in this repo
 
 1. **Never invent an email address.** Every stored address carries `status` (`verified | found | pattern | unknown`), `source_url`, and `checked_at`. Auto-send only goes to `verified` or `found` addresses. `pattern` addresses can only become drafts.
-2. **Never scrape or automate linkedin.com.** No headless browsers against LinkedIn, no cookie-session libraries. LinkedIn URLs come only from search APIs or manual entry.
+2. **Never scrape or automate linkedin.com**, with one narrow exception. No headless browsers against LinkedIn, no cookie-session libraries, no profiles, no messages, no logged-in access. LinkedIn profile URLs come only from search APIs or manual entry.
+   **Exception (decided 2027-01-01):** JobSpy may read **public, logged-out job listings** from LinkedIn, Naukri and Indeed, **at most 20 listings per day in total**. No accounts, no proxies, no VPNs, no IP rotation. If a site blocks or rate-limits a request, stop for the day and fall back to search-engine results; never work around a block.
 3. **Never fabricate experience.** Every claim in a generated message must trace to a line in `profile/inventory.md`. The writer stores which inventory items it used on the touch record. The critic rejects drafts with ungrounded claims.
 4. **Auto-send is off by default.** Per-contact opt-in. The first 10 messages ever sent go through the review queue regardless of setting.
 5. **Send caps.** Max 25 emails/day, max 1 message per person per 72 hours, Monday to Friday only. **Default send time is 10:00 IST**, configurable in Settings. A day's batch is spread across a window starting at the send time (default 10:00 to 11:30) with random 2 to 6 minute gaps, so she never sends 25 emails in the same second. A touch that falls on a weekend moves to Monday at the send time.
@@ -348,6 +351,18 @@ BLOB_READ_WRITE_TOKEN=
 4. **Privacy between users:** not a concern. Both users see everything, so there is no per-user visibility layer. Aditya's login acts as admin.
 5. **Repo visibility:** undecided. Recommendation: make it private (free on GitHub). Either way, rule 7 keeps personal data out of git.
 
-## 15. Still open
+## 15. Decisions (answered by Aditya, 2027-01-01): a drafting tool, not an auto-sender
+
+These override anything above that says otherwise.
+
+1. **The app never sends or applies.** It prepares; she sends. "Draft mail" and "Draft follow-up" create a Gmail draft (her CV attached, a short tailored paragraph she reviews) and open it in Gmail. Gmail scope: `gmail.compose` only (no `gmail.send`, no `gmail.readonly`). Auto mode, send caps, the first-10 review rule, scheduled sending and reply detection (rules 4 and 5, section 6.2 Auto, section 6.3 sending) are out of scope for now. Follow-up drafts go in the same Gmail thread; follow-up timing (the configurable cadence) only reminds her when a follow-up draft is due.
+2. **The sheet.** The main screen is a sheet with exactly these columns: Name, Position, Email, Company, Team and work description, Status, Action (Draft mail, Draft follow-up). Status is a dropdown she updates. It can also be opened in Google Sheets: a private, revocable CSV link for `=IMPORTDATA()`, off until she turns it on. The Excel download stays.
+3. **Ranking: adjacency first.** People and opportunities whose work sits next to a specific past project in her inventory (for example telecom licensing, agentic payments, intermediary liability, the DPDP Act) rank above ones that only share a broad area. Matches name the inventory items they rest on.
+4. **Emails: Apollo.io** added after firm pages and pattern-guessing. Apollo "verified" maps to `verified` (source "Apollo.io"), Apollo "guessed" to `pattern` (drafts only), nothing to no address. Key: `APOLLO_API_KEY`. Uses Apollo credits, so it runs for people she chooses to draft to.
+5. **Wider sources:** Firecrawl and TinyFish for search and page reading, search-engine results for LinkedIn/Naukri/Indeed listings (links and snippets), all firms' careers pages, public job feeds of tech companies for in-house legal roles, more Indian law job boards, and JobSpy within the rule 2 exception (20 a day). JobSpy is Python, so it runs as a daily GitHub Actions job that posts results to the app.
+6. **Resume:** attach her own uploaded CV as is. Discovery terms and ranking are tuned from her CV and inventory.
+7. **Later: a tool for other lawyers.** Keep everything user-specific in the user layer (uploaded CV, inventory, keys), never in code, so the multi-user version needs no rewrite.
+
+## 16. Still open
 
 1. Is the weekly radar that currently writes to the claude.ai prototype being retired once Phase 2 ships?
