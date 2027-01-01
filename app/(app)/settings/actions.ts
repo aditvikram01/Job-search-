@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth/require";
 import { getDb } from "@/lib/db";
 import { organizations, people, settings } from "@/lib/db/schema";
-import { buildInventory, INVENTORY_KEY, matchWarm } from "@/lib/profile/inventory";
+import { buildInventory, INVENTORY_KEY, matchWarm, parseInventoryIds } from "@/lib/profile/inventory";
 import { createSheetToken, deleteSheetToken, getSheetToken } from "@/lib/sheet/link";
 
 export type SettingsResult = { ok: true; message: string } | { ok: false; error: string };
@@ -29,7 +29,13 @@ export async function saveInventory(_prev: SettingsResult | null, formData: Form
   revalidatePath("/settings");
   return {
     ok: true,
-    message: `Saved. ${inv.workedWith.length} people she has worked with; alumni signals: ${inv.alumniSignals.join(", ")}.`,
+    message: `Saved. ${inv.workedWith.length} people she has worked with${
+      inv.workedWith.length ? ` (${inv.workedWith.map((w) => w.name).join(", ")})` : ""
+    }; ${parseInventoryIds(markdown).size} experience items; alumni signals: ${inv.alumniSignals.join(", ")}.${
+      inv.workedWith.length === 0 || parseInventoryIds(markdown).size === 0
+        ? " Something looks missing: paste the raw text of the file, not a formatted preview."
+        : ""
+    }`,
   };
 }
 

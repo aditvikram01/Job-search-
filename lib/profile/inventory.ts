@@ -20,23 +20,44 @@ export type Inventory = {
 
 export const INVENTORY_KEY = "inventory";
 
-/** Rows of the "People she has worked with" table. */
+/**
+ * Rows of the "People she has worked with" table. Accepts the markdown table
+ * and also a table copied from a rendered preview (cells separated by tabs
+ * or runs of spaces, no "|" and no "##").
+ */
 export function parseWorkedWith(markdown: string): WorkedWith[] {
-  const section = markdown.split(/^##\s+/m).find((s) => /^people she has worked with/i.test(s));
-  if (!section) return [];
+  const lines = markdown.split(/\r?\n/);
+  const start = lines.findIndex((l) => /people she has worked with/i.test(l));
+  if (start < 0) return [];
   const rows: WorkedWith[] = [];
-  for (const line of section.split("\n")) {
-    if (!line.trim().startsWith("|")) continue;
-    const cells = line.split("|").slice(1, -1).map((c) => c.trim());
-    if (cells.length < 2 || /^-+$/.test(cells[0].replace(/:/g, "")) || /^person$/i.test(cells[0])) continue;
+  for (const raw of lines.slice(start + 1)) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (/^#{1,6}\s/.test(line) || /^alumni signal/i.test(line)) break;
+    const cells = line.includes("|")
+      ? line
+          .split("|")
+          .map((c) => c.trim())
+          .filter((c, i, all) => !(c === "" && (i === 0 || i === all.length - 1)))
+      : line.split(/\t|\s{2,}/).map((c) => c.trim()).filter(Boolean);
+    if (cells.length < 2) {
+      if (rows.length) break; // the table has ended
+      continue; // text before the table
+    }
+    if (cells.every((c) => /^:?-{2,}:?$/.test(c)) || /^person$/i.test(cells[0])) continue;
     rows.push({ name: cells[0], firm: cells[1] ?? "", team: cells[2] ?? "", when: cells[3] ?? "" });
   }
   return rows;
 }
 
-/** Every item ID in the inventory, like EX-TRI-8, AC-01 or EX-ISAIL-1. */
+/**
+ * Every item ID in the inventory, like EX-TRI-8, AC-01 or EX-ISAIL-1, with or
+ * without the **bold** markers (a copied preview drops them). Only IDs that
+ * start a line or a list item count, so IDs mentioned in prose don't.
+ */
 export function parseInventoryIds(markdown: string): Set<string> {
-  return new Set([...markdown.matchAll(/\*\*([A-Z]{2,6}(?:-[A-Z]+)*-\d+)\*\*/g)].map((m) => m[1]));
+  const re = /^[ \t]*(?:[-*•][ \t]*)?(?:\*\*)?([A-Z]{2,6}(?:-[A-Z]+)*-\d+)(?:\*\*)?[ \t:]/gm;
+  return new Set([...markdown.matchAll(re)].map((m) => m[1]));
 }
 
 /** The quoted phrases on the "Alumni signal" line. */
