@@ -1,0 +1,47 @@
+# Suggested TMT firms (CLAUDE.md 6.1, 1a). "Add suggested firms" on the Find
+# page copies these into the database; after that the app's list is the one
+# that counts, and she can add or remove firms there.
+# Websites are starting points: a run that can't load one searches for it.
+# A firm without a website is fine: the run searches for its official site.
+# boutique: true marks specialist firms (shown as "Boutique" in the app).
+firms:
+  - { name: "Trilegal", website: "https://trilegal.com" }
+  - { name: "Nishith Desai Associates", website: "https://www.nishithdesai.com" }
+  - { name: "JSA", website: "https://www.jsalaw.com" }
+  - { name: "Shardul Amarchand Mangaldas & Co", website: "https://www.amsshardul.com" }
+  - { name: "Cyril Amarchand Mangaldas", website: "https://www.cyrilshroff.com" }
+  - { name: "AZB & Partners", website: "https://www.azbpartners.com" }
+  - { name: "Khaitan & Co", website: "https://www.khaitanco.com" }
+  - { name: "IndusLaw", website: "https://induslaw.com" }
+  - { name: "Ikigai Law", website: "https://www.ikigailaw.com", boutique: true }
+  - { name: "Saraf and Partners", website: "https://www.saraflaw.com" }
+  - { name: "Spice Route Legal", website: "https://www.spiceroutelegal.com", boutique: true }
+  - { name: "Lakshmikumaran & Sridharan", website: "https://www.lakshmisri.com" }
+  - { name: "Saikrishna & Associates", website: "https://www.saikrishnaassociates.com", boutique: true }
+  - { name: "Anand and Anand", website: "https://www.anandandanand.com" }
+  - { name: "Economic Laws Practice", website: "https://elp-in.com" }
+  - { name: "S&R Associates", website: "https://www.snrlaw.in" }
+  - { name: "Samvad Partners", website: "https://www.samvadpartners.com" }
+  - { name: "Argus Partners", website: "https://www.argus-p.com" }
+
+  # Boutique and mid-size TMT firms (added 2026-12-31).
+  # Ranked for TMT in India by Legal 500 (legal500.com/c/india/tmt), below the
+  # full-service leaders above:
+  - { name: "Kochhar & Co", boutique: false }
+  - { name: "Naik Naik & Company", boutique: false }
+  - { name: "Bharucha & Partners", boutique: true }
+  - { name: "Majmudar & Partners", boutique: false }
+  - { name: "ALMT Legal", boutique: false }
+  - { name: "HSA Advocates", boutique: false }
+  - { name: "AP & Partners", boutique: true }
+  - { name: "DSK Legal", boutique: false }
+  # Technology / data / AI boutiques (websites seen in search results):
+  - { name: "TMT Law Practice", website: "https://tmtlaw.co.in", boutique: true }
+  - { name: "Seraphic Advisors", website: "https://seraphicadvisors.com", boutique: true }
+  - { name: "King Stubb & Kasiva", website: "http://ksandk.com", boutique: false }
+  - { name: "KAS & Co", website: "https://kasandco.in", boutique: true }
+  - { name: "Ductus Legal", website: "https://ductuslegal.com", boutique: true }
+  - { name: "Tree of Life Associates", website: "https://tlaindia.com", boutique: true }
+  - { name: "DRN Legal", website: "https://www.drnlegal.com", boutique: true }
+  - { name: "Chandhiok & Mahajan", website: "https://chandhiok.com", boutique: true }
+  - { name: "Dhir & Dhir Associates", website: "https://dhirassociates.com", boutique: false }

@@ -1,0 +1,27 @@
+# Where discovery looks (CLAUDE.md 6.1, 1b and 1c). Public URLs only.
+# A source that fails shows up in the run log; fix or remove it here.
+
+opportunities:
+  # RSS first (cheap and stable), then pages whose links are scanned.
+  - { name: "Lawctopus", kind: rss, url: "https://www.lawctopus.com/feed/" }
+  - { name: "SCC Online Blog", kind: rss, url: "https://www.scconline.com/blog/feed/" }
+  - { name: "CCG NLU Delhi", kind: rss, url: "https://ccgnludelhi.wordpress.com/feed/" }
+  - { name: "LiveLaw", kind: page, url: "https://www.livelaw.in/job-updates" }
+  - { name: "Bar and Bench", kind: page, url: "https://www.barandbench.com/apprentice-lawyer" }
+  - { name: "Vidhi Centre for Legal Policy", kind: page, url: "https://vidhilegalpolicy.in/careers/" }
+  - { name: "LawCareers.Net", kind: page, url: "https://www.lawcareers.net/Training-Contracts/VacationSchemes" }
+  - { name: "TargetJobs Law", kind: page, url: "https://targetjobs.co.uk/careers-advice/law-solicitor" }
+
+# Listing an item needs a tech-law word AND an opportunity word.
+keywords:
+  topic: [technology, tech law, tmt, telecom, media, data protection, privacy, cyber, artificial intelligence, " ai ", fintech, payments, intellectual property, " ip ", legal tech, legaltech, digital, platform, internet]
+  opportunity: [internship, intern, fellowship, scholarship, vacation scheme, clerkship, law clerk, research assistant, associate, trainee, programme, program, summit, bootcamp, hiring, vacancy, call for applications, apply]
+
+founders:
+  queries:
+    - "legal tech startups India founders list"
+    - "Indian legaltech startup co-founder interview"
+    - "legal tech companies India directory"
+    - "AI legal research startup India founder"
+    - "contract management startup India legal founder"
+    - "online dispute resolution platform India founder"
