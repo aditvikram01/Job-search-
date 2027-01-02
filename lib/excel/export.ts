@@ -84,7 +84,8 @@ export async function buildWorkbook(
   outreach.getRow(1).fill = HEADER_FILL;
   for (const p of peopleList) {
     const r = sheetRow(p, base);
-    const row = outreach.addRow({ ...r, Action: r.Action ? { text: "Open", hyperlink: r.Action } : "" });
+    const label = r.Action.includes("/draft/") ? (r.Action.endsWith("kind=first") ? "Draft mail" : "Draft follow-up") : "Open";
+    const row = outreach.addRow({ ...r, Action: r.Action ? { text: label, hyperlink: r.Action } : "" });
     if (p.warmType !== "none") row.fill = WARM_FILL;
     row.alignment = { vertical: "top", wrapText: true };
   }

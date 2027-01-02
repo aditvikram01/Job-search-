@@ -23,7 +23,7 @@ describe("the 7-column sheet", () => {
       Company: "Example Law LLP",
       "Team and work": "telecom licensing. Advised on GMPCS authorisation",
       Status: "Not contacted",
-      Action: "https://desk.example/roster/11111111-1111-1111-1111-111111111111",
+      Action: "https://desk.example/draft/11111111-1111-1111-1111-111111111111?kind=first",
     });
   });
 

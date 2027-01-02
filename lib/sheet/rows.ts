@@ -24,8 +24,8 @@ export function sheetRow(p: RosterPerson, baseUrl: string | null): SheetRow {
     Company: p.org?.name ?? "",
     "Team and work": [p.focus, p.hook].filter(Boolean).join(". "),
     Status: STAGE_LABELS[p.stage],
-    // Step 2 turns this into the Draft mail / Draft follow-up links.
-    Action: baseUrl ? `${baseUrl}/roster/${p.id}` : "",
+    // Opens the app's draft page, which creates the Gmail draft and opens it.
+    Action: baseUrl && email ? `${baseUrl}/draft/${p.id}?kind=${p.stage === "new" || p.stage === "queued" ? "first" : "follow_up"}` : baseUrl ? `${baseUrl}/roster/${p.id}` : "",
   };
 }
 

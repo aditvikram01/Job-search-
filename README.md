@@ -64,8 +64,7 @@ All free tiers except a little OpenAI usage.
 | Optional | `LLM_PRICE_INPUT_PER_MTOK`, `LLM_PRICE_OUTPUT_PER_MTOK` | OpenAI pricing page; turns on the monthly cap | — |
 | Optional | `APP_URL` | Your app's URL, for links in the sheets | — |
 | Step 2 (drafts) | `LLM_MODEL_DRAFT` | A stronger OpenAI model name, for writing | A few $/month |
-| Step 2 | `BLOB_READ_WRITE_TOKEN` | Vercel → Storage → Blob (stores her CV) | Free tier |
-| Step 2 | Gmail | Same Google OAuth client: enable the Gmail API and add the `gmail.compose` scope | Free |
+| Step 2 | none new | Her CV is uploaded in Settings and stored in the database. In Google Cloud: enable the Gmail API, add the `gmail.compose` scope, and add the redirect URI `https://<your-app>/api/gmail/callback` | Free |
 | Step 3 (wider search) | `APOLLO_API_KEY` | apollo.io → Settings → API | Credits per email |
 | Step 3 | `FIRECRAWL_API_KEY` | firecrawl.dev | Free credits, then paid |
 | Step 3 | `TINYFISH_API_KEY` | TinyFish | Free credits, then paid |

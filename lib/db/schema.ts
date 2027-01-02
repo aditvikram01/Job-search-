@@ -4,6 +4,7 @@
  */
 import {
   boolean,
+  customType,
   date,
   index,
   integer,
@@ -296,6 +297,9 @@ export const touches = pgTable(
     gmailDraftId: text("gmail_draft_id"),
     gmailMessageId: text("gmail_message_id"),
     gmailThreadId: text("gmail_thread_id"),
+    // Our own Message-ID header on the draft, so a follow-up can reply to it
+    // (with gmail.compose only, the app can't read the sent message's ID).
+    rfcMessageId: text("rfc_message_id"),
     sentAt: timestamp("sent_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
@@ -389,4 +393,31 @@ export const llmUsage = pgTable(
     calls: integer("calls").notNull().default(0),
   },
   (t) => [uniqueIndex("llm_usage_day_model_task_idx").on(t.day, t.model, t.task)],
+);
+
+// ---- Step 2: drafts ----
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType: () => "bytea",
+});
+
+/**
+ * Her CV (and later other files), stored in Postgres rather than Vercel Blob:
+ * a Blob URL is reachable by anyone who has it, and a CV carries her phone
+ * number. Old versions are kept; exactly one CV is active.
+ */
+export const files = pgTable(
+  "files",
+  {
+    id: id(),
+    kind: text("kind").notNull(), // "cv"
+    filename: text("filename").notNull(),
+    mimeType: text("mime_type").notNull(),
+    size: integer("size").notNull(),
+    data: bytea("data").notNull(),
+    active: boolean("active").notNull().default(false),
+    uploadedBy: text("uploaded_by"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("files_kind_active_idx").on(t.kind, t.active)],
 );

@@ -6,6 +6,8 @@ import { requireUser } from "@/lib/auth/require";
 import { getDb } from "@/lib/db";
 import { organizations, people, settings } from "@/lib/db/schema";
 import { buildInventory, INVENTORY_KEY, matchWarm, parseInventoryIds } from "@/lib/profile/inventory";
+import { removeAccount, setDefault } from "@/lib/gmail/accounts";
+import { isPdf, MAX_CV_BYTES, saveCv, setSignature } from "@/lib/profile/cv";
 import { createSheetToken, deleteSheetToken, getSheetToken } from "@/lib/sheet/link";
 
 export type SettingsResult = { ok: true; message: string } | { ok: false; error: string };
@@ -81,4 +83,39 @@ export async function disableSheetLink(): Promise<SettingsResult> {
   await deleteSheetToken(getDb());
   revalidatePath("/settings");
   return { ok: true, message: "Link turned off." };
+}
+
+export async function uploadCv(_prev: SettingsResult | null, formData: FormData): Promise<SettingsResult> {
+  const { email } = await requireUser();
+  const file = formData.get("cv");
+  if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Choose her CV (a PDF) first." };
+  if (file.size > MAX_CV_BYTES) return { ok: false, error: "That PDF is over 3 MB. Export a smaller one and try again." };
+  const bytes = Buffer.from(await file.arrayBuffer());
+  // Check the contents, not just the name.
+  if (!isPdf(bytes)) return { ok: false, error: "That isn't a PDF. Save her CV as PDF and upload that." };
+  const name = file.name.replace(/[^\w.\- ()]+/g, "_").slice(0, 120) || "CV.pdf";
+  const saved = await saveCv(getDb(), { filename: name.toLowerCase().endsWith(".pdf") ? name : `${name}.pdf`, bytes, uploadedBy: email });
+  revalidatePath("/settings");
+  return { ok: true, message: `Saved ${saved.filename} (${Math.round(saved.size / 1024)} KB). It's attached to every first email from now on.` };
+}
+
+export async function saveSignatureAction(_prev: SettingsResult | null, formData: FormData): Promise<SettingsResult> {
+  await requireUser();
+  const text = String(formData.get("signature") ?? "");
+  if (text.length > 1000) return { ok: false, error: "Keep the signature under 1,000 characters." };
+  await setSignature(getDb(), text);
+  revalidatePath("/settings");
+  return { ok: true, message: "Signature saved." };
+}
+
+export async function makeDefaultSender(id: string): Promise<void> {
+  await requireUser();
+  await setDefault(getDb(), id);
+  revalidatePath("/settings");
+}
+
+export async function removeSender(id: string): Promise<void> {
+  await requireUser();
+  await removeAccount(getDb(), id);
+  revalidatePath("/settings");
 }

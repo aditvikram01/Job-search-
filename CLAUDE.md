@@ -15,13 +15,15 @@ Context file for Claude Code. Read this whole file before planning or writing co
 >
 > **Step 1 of the 2027-01-01 plan built:** the People page is the 7-column sheet (`app/(app)/roster/page.tsx`), closeness scores for people (`lib/people/match.ts`, `prompts/match-scorer.md`; no real project behind it caps at 2.5) rank it by default, the Excel download's first tab is "Outreach" (skipped on import), and `/api/sheet?token=` serves the same rows as CSV for Google Sheets (`lib/sheet/`; formula-looking cells escaped). Draft buttons are placeholders until step 2 (Gmail drafts).
 >
+> **Step 2 built (2027-01-01):** Settings → Gmail connects accounts with `gmail.compose` only (`/api/gmail/connect` + `/callback`, state cookie, refresh token encrypted in `sender_accounts`; `invalid_grant` flips it to "needs reconnect"). Her CV is stored in Postgres (`files` table, versions kept), **not Vercel Blob**: Blob URLs are reachable by anyone holding them and the CV carries her phone number, so `BLOB_READ_WRITE_TOKEN` is not needed. "Draft mail" / "Draft follow-up" open `/draft/[id]`: writer + critic (`prompts/writer.md`, `prompts/critic.md`, code checks in `lib/outreach/writer.ts`; fails closed after one rewrite), then a Gmail draft with the CV (first email) or a reply in the same thread (follow-up: `threadId` + our own `Message-ID` / `In-Reply-To`), recorded as a touch; an unsent draft is reopened instead of duplicated. Greeting, CV line, sign-off, signature and opt-out line are code, not model. Tests: `tests/gmail.test.ts`, `tests/writer.test.ts`, `tests/drafts.db.test.ts`. Migration 0005.
+>
 > **Product decisions (2027-01-01), section 15 overrides older sections:** the app drafts, she sends (Gmail drafts with her CV; `gmail.compose` only); the main screen is a 7-column sheet; adjacency to her past projects ranks first; Apollo.io for emails; JobSpy capped at 20 public listings a day (rule 2 exception, never evading blocks).
 >
 > **Scope (decided 2026-12-31):** built for Rasleen first (2 users). A public multi-user version that wraps Aditya's Instinct email agent is a later idea, not in scope now.
 >
 > **Database driver:** node-postgres (`pg`) with `attachDatabasePool`, per Neon's guidance for Vercel. `DATABASE_URL` is the pooled Neon URL; migrations use `DATABASE_URL_UNPOOLED` (direct). Locally any Postgres works.
 >
-> **Neon project (production):** "Rasleen job search", `cool-fog-03603433`, branch `production` (`br-fragrant-recipe-b578mrb9`), database `neondb`, region `aws-us-east-2` (near Vercel's default `iad1`; keep functions in a US East region). Migrations 0000 to 0004 applied (latest 2027-01-01). From a cloud session, which cannot open Postgres TCP connections, run migrations over Neon's HTTPS SQL endpoint (`drizzle-orm/neon-http` migrator with `NODE_USE_ENV_PROXY=1`); from a laptop, `npm run db:migrate` with `DATABASE_URL_UNPOOLED`.
+> **Neon project (production):** "Rasleen job search", `cool-fog-03603433`, branch `production` (`br-fragrant-recipe-b578mrb9`), database `neondb`, region `aws-us-east-2` (near Vercel's default `iad1`; keep functions in a US East region). Migrations 0000 to 0005 applied (latest 2027-01-01). From a cloud session, which cannot open Postgres TCP connections, run migrations over Neon's HTTPS SQL endpoint (`drizzle-orm/neon-http` migrator with `NODE_USE_ENV_PROXY=1`); from a laptop, `npm run db:migrate` with `DATABASE_URL_UNPOOLED`.
 
 ## 1. What we are building
 
@@ -326,7 +328,7 @@ JINA_API_KEY=              # optional
 HUNTER_API_KEY=            # optional, free tier
 INNGEST_EVENT_KEY=
 INNGEST_SIGNING_KEY=
-BLOB_READ_WRITE_TOKEN=     # step 2: her CV file
+BLOB_READ_WRITE_TOKEN=     # not used: her CV is stored in Postgres (see step 2 note)
 APP_URL=                   # https://<your-app>.vercel.app, for links in sheets (Vercel's own URL is used if unset)
 APOLLO_API_KEY=            # step 3
 FIRECRAWL_API_KEY=         # step 3

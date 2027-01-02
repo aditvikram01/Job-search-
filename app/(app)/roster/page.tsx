@@ -248,20 +248,28 @@ export default async function SheetPage({ searchParams }: PageProps<"/roster">) 
                       </td>
                       <td className="px-3 py-3">
                         <span className="flex flex-col gap-1.5">
-                          <button
-                            disabled
-                            title="Arrives in the next update, once Gmail is connected"
-                            className="rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-muted"
-                          >
-                            Draft mail
-                          </button>
-                          <button
-                            disabled
-                            title="Arrives in the next update, once Gmail is connected"
-                            className="rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-muted"
-                          >
-                            Draft follow-up
-                          </button>
+                          {p.bestEmail ? (
+                            <>
+                              <Link
+                                href={`/draft/${p.id}?kind=first`}
+                                target="_blank"
+                                className="rounded-lg bg-accent px-2.5 py-1.5 text-center text-xs font-medium text-white hover:opacity-90"
+                              >
+                                Draft mail
+                              </Link>
+                              <Link
+                                href={`/draft/${p.id}?kind=follow_up`}
+                                target="_blank"
+                                className="rounded-lg border border-border px-2.5 py-1.5 text-center text-xs font-medium hover:border-accent"
+                              >
+                                Draft follow-up
+                              </Link>
+                            </>
+                          ) : (
+                            <Link href={`/roster/${p.id}`} className="text-xs text-muted hover:text-foreground">
+                              Add an email first
+                            </Link>
+                          )}
                         </span>
                       </td>
                     </tr>
