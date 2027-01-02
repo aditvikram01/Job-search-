@@ -13,7 +13,10 @@ emails and quotes that don't appear literally on the page are dropped.
 | `scout-opportunity.md` | 1c, one listing page | fast |
 | `fit-scorer.md` | strict 1 to 5 fit of an opportunity against the inventory | fast |
 | `match-scorer.md` | how close a person's work is to her past projects (adjacency) | fast |
+| `writer.md` | the tailored paragraph and subject of a first email or follow-up | draft |
+| `critic.md` | checks that paragraph against the inventory items it cites; fails closed | draft |
 
 `verifier` and `warm-matcher` are deterministic code, not prompts:
 `lib/pipelines/verify.ts` and `lib/profile/inventory.ts`.
-`writer.md` and `critic.md` arrive in phase 3.
+The greeting, CV line, sign-off, signature and opt-out line are added by code
+(`lib/outreach/writer.ts`), never by the model.
